@@ -5,3 +5,12 @@ requires-python = ">=3.12.0,<3.15"
 dependencies = [
     "esphome==2026.10.2",
 ]
+
+[tool.uv]
+# esphome 2026.11+ pins cryptography==50.0.2 on every platform, but aioesphomeapi caps it
+# below 49 on Intel macOS (cryptography 49+ ships no Intel macOS wheels), which makes the
+# lock unresolvable. Keep 50.0.2 elsewhere and stay below 49 on Intel macOS.
+override-dependencies = [
+    "cryptography==50.0.2; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]
